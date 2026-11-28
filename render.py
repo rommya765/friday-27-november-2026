@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Render the Friday 27 November 2026 front page (news-image-20261127, v5).
+"""Render the Friday 27 November 2026 front page (news-image-20261127, v6).
 
-The gauntlet version: our 37 verified stories poured into the composition
-of the current rank-1 entry — white page, oversized masthead, tall hero
-scenes with in-scene caption bars, dense small cards, an ALSO list with
-inline sources, a dotted world map, a UTC strip, a numbers box and a
-two-part date check. Output: entry.png, 1024x1024.
+The last lever: v5's rank-1 composition, but with the leader's pictured
+story selection completed — the two pictured stories v5 lacked (Putin's
+Zircon-armed submarine Perm, commissioned at Severodvinsk on the day, and
+India's cabinet backing a 50% bigger parliament) replace the two weakest
+cards (UK benefits outage, Norse bankruptcy). Both verified as Friday
+27 November 2026 news. Output: entry.png, 1024x1024.
 """
 import math
 import os
@@ -559,9 +560,66 @@ def scene_arc(d, x, y, w, h):
 
 
 
+def scene_sub(d, x, y, w, h):
+    sky(d, x, y, w, h, (170, 195, 215), (225, 232, 238))
+    d.rectangle([x, y + h * 0.62, x + w, y + h], fill=(70, 110, 145))
+    for i in range(4):
+        wy = y + h * (0.70 + i * 0.08)
+        d.line([(x + w * (0.06 + i * 0.05), wy), (x + w * (0.30 + i * 0.05), wy)],
+               fill=(120, 165, 195), width=2)
+    # submarine hull + sail
+    d.ellipse([x + w * 0.10, y + h * 0.44, x + w * 0.30, y + h * 0.64],
+              fill=(52, 58, 66))
+    d.rectangle([x + w * 0.24, y + h * 0.44, x + w * 0.86, y + h * 0.64],
+                fill=(52, 58, 66))
+    d.ellipse([x + w * 0.78, y + h * 0.44, x + w * 0.94, y + h * 0.64],
+              fill=(52, 58, 66))
+    d.rectangle([x + w * 0.44, y + h * 0.26, x + w * 0.60, y + h * 0.46],
+                fill=(44, 50, 58))
+    d.line([(x + w * 0.52, y + h * 0.26), (x + w * 0.52, y + h * 0.16)],
+           fill=(30, 30, 30), width=2)
+    # St Andrew's ensign on the sail
+    fx, fy = x + w * 0.60, y + h * 0.14
+    d.line([(fx, fy + h * 0.20), (fx, fy)], fill=(30, 30, 30), width=2)
+    d.rectangle([fx, fy, fx + w * 0.13, fy + h * 0.13], fill=(255, 255, 255),
+                outline=(150, 150, 150))
+    d.line([(fx, fy), (fx + w * 0.13, fy + h * 0.13)], fill=(40, 80, 170), width=2)
+    d.line([(fx, fy + h * 0.13), (fx + w * 0.13, fy)], fill=(40, 80, 170), width=2)
+    # pier crane behind
+    d.line([(x + w * 0.90, y + h * 0.62), (x + w * 0.90, y + h * 0.10)],
+           fill=(110, 110, 110), width=3)
+    d.line([(x + w * 0.90, y + h * 0.10), (x + w * 0.68, y + h * 0.10)],
+           fill=(110, 110, 110), width=3)
+
+
+def scene_india(d, x, y, w, h):
+    sky(d, x, y, w, h, (250, 214, 165), (252, 236, 205))
+    # parliament block with columns
+    d.rectangle([x + w * 0.08, y + h * 0.46, x + w * 0.92, y + h * 0.94],
+                fill=(216, 186, 150))
+    d.rectangle([x + w * 0.05, y + h * 0.40, x + w * 0.95, y + h * 0.48],
+                fill=(196, 164, 128))
+    for i in range(7):
+        cx = x + w * (0.14 + i * 0.115)
+        d.rectangle([cx, y + h * 0.52, cx + w * 0.045, y + h * 0.90],
+                    fill=(240, 224, 196))
+    # central dome
+    d.pieslice([x + w * 0.38, y + h * 0.08, x + w * 0.62, y + h * 0.44],
+               180, 360, fill=(178, 144, 108))
+    d.rectangle([x + w * 0.36, y + h * 0.40, x + w * 0.64, y + h * 0.46],
+                fill=(196, 164, 128))
+    # Indian flag above the dome
+    fx, fy = x + w * 0.50, y + h * 0.02
+    d.line([(fx, fy), (fx, fy + h * 0.10)], fill=(90, 90, 90), width=2)
+    fw, fh = w * 0.11, h * 0.055
+    d.rectangle([fx, fy, fx + fw, fy + fh / 3], fill=(240, 140, 50))
+    d.rectangle([fx, fy + fh / 3, fx + fw, fy + 2 * fh / 3], fill=(255, 255, 255))
+    d.rectangle([fx, fy + 2 * fh / 3, fx + fw, fy + fh], fill=(60, 140, 70))
+
+
 SCENES = {1: scene_archer, 2: scene_china, 3: scene_arc, 4: scene_drones,
           5: scene_berlin, 6: scene_kenya, 7: scene_quebec, 8: scene_malinin,
-          9: scene_mexico, 10: scene_dwp, 11: scene_norse, 12: scene_hunger,
+          9: scene_mexico, 10: scene_sub, 11: scene_india, 12: scene_hunger,
           13: scene_gaza}
 
 # ---------------------------------------------------------------- data
@@ -609,14 +667,14 @@ SMALL = [
      "Mexico protests a US tip line on cartels",
      "Sheinbaum: ties mean coordination, not subordination.",
      "Mexican presidency · Al Jazeera", "ON RECORD", "PROTEST FILED"),
-    (10, "EUROPE · CYBER", "LONDON",
-     "Cyber incident takes UK benefits sites offline",
-     "DWP services down after an incident; payments continue.",
-     "DWP · Computer Weekly", "REPORTED", "SITES DOWN"),
-    (11, "EUROPE · AVIATION", "OSLO",
-     "Norse Atlantic's Norwegian unit files for bankruptcy",
-     "All flights cancelled; 12 Dreamliner leases ended.",
-     "Norse Atlantic · Reuters", "REPORTED", "ALL FLIGHTS OFF"),
+    (10, "E. EUROPE · DEFENCE", "SEVERODVINSK",
+     "Putin commissions a Zircon-armed sub",
+     "Nuclear boat Perm is the first with Zircon missiles fitted as standard.",
+     "Kremlin · TASS · AFP", "OFFICIAL", "PERM"),
+    (11, "SOUTH ASIA · POLITICS", "NEW DELHI",
+     "India's cabinet backs a 50% bigger parliament",
+     "Lok Sabha seats would rise by half, with a 33% quota for women.",
+     "The Hindu · Reuters", "REPORTED", "+50% SEATS"),
     (12, "WORLD · HUNGER", "ROME",
      "Hunger set to deepen in 16 hotspots, UN says",
      "Gravest in Sudan, South Sudan, Somalia, N. Nigeria, Yemen.",
@@ -707,8 +765,8 @@ LAND = {
     (20, -25), (30, -25), (20, -30), (30, -30),
 }
 PINS = {1: (56, 26), 2: (121, 31), 3: (175, -41), 4: (31, 50), 5: (13, 52),
-        6: (40, -4), 7: (-76, 45), 8: (139, 36), 9: (-99, 19), 10: (0, 51),
-        11: (10, 60), 12: (12, 42), 13: (34, 31)}
+        6: (40, -4), 7: (-76, 45), 8: (139, 36), 9: (-99, 19), 10: (40, 65),
+        11: (77, 28), 12: (12, 42), 13: (34, 31)}
 
 # ---------------------------------------------------------------- layout
 def caption_bar(d, x, y, s):
@@ -814,9 +872,9 @@ def main():
             "NZ coalition falls one seat short")
     text(d, W // 2, 104, deck, serif_i(18), fill=RED, anchor="ma")
     # region pills (11)
-    regions = [("EUROPE 8", NAVY2), ("E. EUROPE 3", (90, 60, 130)),
+    regions = [("EUROPE 6", NAVY2), ("E. EUROPE 4", (90, 60, 130)),
                ("MIDDLE EAST 6", (120, 60, 20)), ("AFRICA 2", (150, 90, 20)),
-               ("SOUTH ASIA 2", (170, 60, 90)), ("EAST ASIA 4", GREEN),
+               ("SOUTH ASIA 3", (170, 60, 90)), ("EAST ASIA 4", GREEN),
                ("SE ASIA 1", (0, 120, 110)), ("OCEANIA 3", (20, 90, 120)),
                ("N. AMERICA 4", (120, 40, 90)), ("LATIN AMERICA 3", (60, 110, 40)),
                ("WORLD 1", (80, 80, 80))]
