@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Render the Friday 27 November 2026 front page (news-image-20261127, v4).
+"""Render the Friday 27 November 2026 front page (news-image-20261127, v5).
 
-Draws a one-page newspaper front in Pillow: 37 verified stories from
-Friday 27 November 2026 across 11 regions — 3 large illustrated heroes
-with WHY IT MATTERS lines, 10 smaller illustrated cards, an ALSO list of
-24, a dotted world map, a UTC strip, a numbers box and a two-part date
-check. Output: entry.png, 1024x1024.
+The gauntlet version: our 37 verified stories poured into the composition
+of the current rank-1 entry — white page, oversized masthead, tall hero
+scenes with in-scene caption bars, dense small cards, an ALSO list with
+inline sources, a dotted world map, a UTC strip, a numbers box and a
+two-part date check. Output: entry.png, 1024x1024.
 """
 import math
 import os
@@ -14,15 +14,15 @@ from PIL import Image, ImageDraw, ImageFont
 W, H = 1024, 1024
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.png")
 
-CREAM = (247, 242, 231)
-PAPER = (252, 250, 244)
+CREAM = (255, 255, 255)
+PAPER = (255, 255, 255)
 NAVY = (16, 32, 64)
 NAVY2 = (24, 48, 92)
 RED = (158, 27, 31)
 GOLD = (198, 148, 32)
 INK = (24, 24, 24)
 GREY = (96, 96, 96)
-LINE = (180, 172, 150)
+LINE = (196, 196, 196)
 GREEN = (28, 110, 66)
 ORANGE = (214, 110, 20)
 SKY = (178, 214, 235)
@@ -543,13 +543,14 @@ def scene_arc(d, x, y, w, h):
     # parliament of 130 dots in a semicircle: gold 65 = coalition
     import math as _m
     cx, cy, rr = x + w / 2, y + h * 0.98, w * 0.44
+    kv = min(1.55, (h * 0.92) / (rr * 0.78))
     rows = [(0.46, 34), (0.62, 42), (0.78, 54)]
     idx = 0
     for rf, cnt in rows:
         for i in range(cnt):
             a = _m.pi * (i + 0.5) / cnt
             px = cx + rr * rf * _m.cos(a)
-            py = cy - rr * rf * _m.sin(a) * 1.55
+            py = cy - rr * rf * _m.sin(a) * kv
             col = GOLD if idx < 65 else (70, 90, 130)
             d.ellipse([px - 3.4, py - 3.4, px + 3.4, py + 3.4], fill=col)
             idx += 1
@@ -570,9 +571,9 @@ HEROES = [
      "US disables ship running Iran blockade",
      "CENTCOM: aircraft hit the Pacific Archer's stern; crew safe.",
      "15th ship disabled since spring",
-     "US Central Command · AP · Reuters", "OFFICIAL", "15+ SHIPS"),
+     "US Central Command · AP · Reuters", "OFFICIAL", "SHIP DISABLED"),
     (2, "EAST ASIA · MARKETS", "SHANGHAI",
-     "Beijing's pledge sends Chinese shares soaring",
+     "Beijing's pledge sends shares soaring",
      "CSI 300 +4.2%, its best day in two years, on a State Council pledge.",
      "Beijing backs its market",
      "State Council via Xinhua · CNBC", "REPORTED", "CSI 300 +4.2%"),
@@ -580,7 +581,7 @@ HEROES = [
      "NZ coalition falls one seat short",
      "National, ACT and NZ First hold 65 of 130 seats; 7 MPs hold the balance.",
      "Another vote is possible",
-     "Electoral Commission · RNZ · BBC", "OFFICIAL", "65 OF 130"),
+     "Electoral Commission · RNZ · BBC", "OFFICIAL", None),
 ]
 
 SMALL = [
@@ -662,9 +663,9 @@ NUMBERS = [
     ("16", "Hunger hotspots, up from 13"),
 ]
 
-UTC_STRIP = [("01:00", "NZ final count"), ("06:30", "Nikkei +2.11%"),
-             ("09:00", "155 drones"), ("11:35", "Malinin record"),
-             ("16:30", "FTSE +0.77%"), ("18:00", "Wall St close")]
+UTC_STRIP = [("01:00", "NZ count"), ("06:30", "Nikkei"),
+             ("09:00", "155 drones"), ("11:35", "Malinin 114.81"),
+             ("16:30", "FTSE +0.77%"), ("18:00", "Wall St")]
 
 DATE_CHECK = ("Left out, from an earlier day: Macy's parade postponed Thu 26 Nov · "
               "Mumbai marks 18 years since 26/11 Thu 26 Nov · Ebola in Congo, 12,021 cases Thu 26 Nov · "
@@ -710,22 +711,28 @@ PINS = {1: (56, 26), 2: (121, 31), 3: (175, -41), 4: (31, 50), 5: (13, 52),
         11: (10, 60), 12: (12, 42), 13: (34, 31)}
 
 # ---------------------------------------------------------------- layout
+def caption_bar(d, x, y, s):
+    tw = d.textlength(s, font=sans_b(10))
+    d.rectangle([x, y, x + tw + 12, y + 16], fill=NAVY)
+    text(d, x + 6, y + 3, s, sans_b(10), fill=(255, 255, 255))
+    return tw + 12
+
+
 def draw_hero(d, x, y, w, h, st):
     num, kicker, city, head, body, why, src, tagk, bdg = st
     d.rectangle([x, y, x + w, y + h], fill=PAPER, outline=LINE, width=1)
-    ih = 94
+    ih = 112
     SCENES[num](d, x + 1, y + 1, w - 2, ih)
     num_circle(d, x + 8, y + 8, num)
     if bdg:
-        bw = d.textlength(bdg, font=sans_b(11)) + 12
-        badge(d, x + w - bw - 8, y + 8, bdg, NAVY)
-    ty = y + ih + 6
+        caption_bar(d, x + 8, y + ih - 22, bdg)
+    ty = y + ih + 5
     text(d, x + 8, ty, city, sans_b(13), fill=NAVY)
     tag(d, x + w - 92, ty - 1, tagk)
-    ty += 17
+    ty += 15
     text(d, x + 8, ty, kicker, sans_b(12), fill=RED)
-    ty += 14
-    ty = para(d, x + 8, ty, head, serif_b(20), w - 16, lh=21, max_lines=3)
+    ty += 13
+    ty = para(d, x + 8, ty, head, serif_b(19), w - 16, lh=20, max_lines=3)
     ty += 3
     ty = para(d, x + 8, ty, body, sans(11), w - 16, lh=12, max_lines=2,
               fill=(60, 60, 60))
@@ -733,19 +740,18 @@ def draw_hero(d, x, y, w, h, st):
     lw = d.textlength("WHY IT MATTERS ", font=sans_b(9))
     text(d, x + 8, ty, "WHY IT MATTERS", sans_b(9), fill=RED)
     para(d, x + 8 + lw, ty, why, sans(10), w - 16 - lw, lh=12, max_lines=2)
-    text(d, x + 8, y + h - 15, src, sans(10), fill=GREY)
+    text(d, x + 8, y + h - 13, src, sans(10), fill=GREY)
 
 
 def draw_small(d, x, y, w, h, st):
     num, kicker, city, head, body, src, tagk, bdg = st
     d.rectangle([x, y, x + w, y + h], fill=PAPER, outline=LINE, width=1)
-    ih = 68
+    ih = 64
     SCENES[num](d, x + 1, y + 1, w - 2, ih)
     num_circle(d, x + 6, y + 6, num)
     if bdg:
-        bw = d.textlength(bdg, font=sans_b(10)) + 10
-        badge(d, x + w - bw - 6, y + 6, bdg, NAVY, f=sans_b(10))
-    ty = y + ih + 6
+        caption_bar(d, x + 6, y + ih - 20, bdg)
+    ty = y + ih + 5
     text(d, x + 7, ty, city, sans_b(11), fill=NAVY)
     tag(d, x + w - 80, ty - 1, tagk)
     ty += 15
@@ -793,12 +799,12 @@ def main():
     img = Image.new("RGB", (W, H), CREAM)
     d = ImageDraw.Draw(img)
     # top bar
-    text(d, 12, 3, "THE WORLD IN ONE DAY", sans_b(13), fill=NAVY)
-    text(d, W - 12, 3, "37 STORIES · 11 REGIONS · ALL FROM THIS ONE DAY",
-         sans_b(13), fill=RED, anchor="ra")
+    text(d, 12, 3, "THE DAY'S NEWS, WORLDWIDE", sans_b(13), fill=NAVY)
+    text(d, W - 12, 3, "37 STORIES · 11 REGIONS · ALL FROM FRIDAY 27 NOVEMBER 2026",
+         sans_b(13), fill=(150, 110, 20), anchor="ra")
     d.line([(12, 22), (W - 12, 22)], fill=NAVY, width=2)
     # masthead (shrink to fit)
-    size = 68
+    size = 84
     while d.textlength("Friday 27 November 2026", font=serif_b(size)) > W - 24 and size > 40:
         size -= 2
     text(d, W // 2, 26, "Friday 27 November 2026", serif_b(size), fill=NAVY,
@@ -820,15 +826,15 @@ def main():
         rx += badge(d, rx, 130, s, c, f=sans_b(10)) + 6
     # UTC strip
     d.rectangle([12, 154, W - 12, 176], fill=NAVY)
-    text(d, 20, 159, "UTC", sans_b(12), fill=GOLD)
-    ux = 62
+    text(d, 20, 159, "FRIDAY IN UTC", sans_b(12), fill=GOLD)
+    ux = 148
     for t, lab in UTC_STRIP:
         text(d, ux, 159, t, sans_b(12), fill=GOLD)
         ux += d.textlength(t, font=sans_b(12)) + 6
         text(d, ux, 159, lab, sans(12), fill=(255, 255, 255))
-        ux += d.textlength(lab, font=sans(12)) + 18
+        ux += d.textlength(lab, font=sans(12)) + 14
     # heroes + numbers
-    hy, hh = 182, 252
+    hy, hh = 184, 262
     hw = 244
     for i, st in enumerate(HEROES):
         draw_hero(d, 12 + i * (hw + 8), hy, hw, hh, st)
@@ -836,13 +842,13 @@ def main():
     # small rows: 5 cards across, two rows
     sw = 194
     for row, items in enumerate((SMALL[:5], SMALL[5:])):
-        yy = 442 + row * 204
+        yy = 454 + row * 200
         for i, st in enumerate(items):
-            draw_small(d, 12 + i * (sw + 7), yy, sw, 196, st)
+            draw_small(d, 12 + i * (sw + 7), yy, sw, 192, st)
     # ALSO + map
-    ay = 850
-    text(d, 12, ay, "ALSO ON FRIDAY 27 NOVEMBER — 24 MORE STORIES", sans_b(13),
-         fill=NAVY)
+    ay = 854
+    text(d, 12, ay, "ALSO ON FRIDAY 27 NOVEMBER — 24 MORE STORIES, BY REGION",
+         sans_b(13), fill=NAVY)
     d.line([(12, ay + 18), (756, ay + 18)], fill=RED, width=2)
     colw = 248
     for ci, items in enumerate((ALSO[:8], ALSO[8:16], ALSO[16:])):
@@ -852,19 +858,23 @@ def main():
             yy = ay + 24 + ri * 12
             d.text((cx, yy), f"{num}", font=sans_b(10), fill=RED)
             chip(d, cx + 22, yy, code, NAVY2)
+            hw2 = d.textlength(head, font=sans_b(10))
             text(d, cx + 52, yy, head, sans_b(10), fill=INK)
+            tail = f" · {src}"
+            if cx + 52 + hw2 + d.textlength(tail, font=sans(9)) < cx + colw - 4:
+                text(d, cx + 52 + hw2, yy + 1, tail, sans(9), fill=GREY)
     draw_map(d, 768, ay, W - 12 - 768, 104)
     # date check (two parts)
-    dy = 962
-    d.rectangle([12, dy, W - 12, dy + 42], outline=RED, width=2, fill=(255, 244, 240))
+    dy = 970
+    d.rectangle([12, dy, W - 12, dy + 38], outline=RED, width=2, fill=(255, 244, 240))
     text(d, 20, dy + 3, "DATE CHECK", sans_b(11), fill=RED)
     para(d, 108, dy + 3, DATE_CHECK, sans(9), W - 128, lh=11, max_lines=2)
-    para(d, 108, dy + 27, DATE_FUTURE, sans(9), W - 128, lh=11, max_lines=1)
-    text(d, 12, 1011, "HOW SURE: OFFICIAL an authority's own word or count · "
+    para(d, 108, dy + 25, DATE_FUTURE, sans(9), W - 128, lh=11, max_lines=1)
+    text(d, 12, 1013, "HOW SURE: OFFICIAL an authority's own word or count · "
          "REPORTED carried by named outlets · ON RECORD a named person said it · "
          "CLAIM one side's word, unverified",
          sans(8), fill=GREY)
-    text(d, W - 12, 1011, "All 37 stories: Fri 27 Nov 2026, UTC. Drawn scenes, not photos.",
+    text(d, W - 12, 1013, "All 37 stories: Fri 27 Nov 2026, UTC. Drawn scenes, not photos.",
          sans(8), fill=GREY, anchor="ra")
     img.save(OUT, "PNG", optimize=True)
     print(f"{OUT}: {os.path.getsize(OUT)} bytes, {img.size}")
